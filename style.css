@@ -1,0 +1,564 @@
+:root {
+    --text-primary: #fff;
+    --text-secondary: #eee;
+    --container-bg: rgba(255, 255, 255, 0.2);
+    --item-bg: rgba(0, 0, 0, 0.1);
+    --item-bg-hover: rgba(0, 0, 0, 0.2);
+    --button-bg: #71b7e6;
+    --button-hover-bg: #5a9ac9;
+    --icon-button-bg: rgba(255, 255, 255, 0.3);
+    --border-color: rgba(255, 255, 255, 0.3);
+    --error-text: #ffdddd;
+    --text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    --scrollbar-thumb: rgba(255, 255, 255, 0.4);
+    --scrollbar-track: rgba(0, 0, 0, 0.2);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    height: 100vh; /* Ensure body takes full viewport height to contain the app */
+    transition: background 0.8s ease-in-out;
+}
+
+/* --- Dynamic Background Styles --- */
+body.default-bg {
+    background: linear-gradient(135deg, #6e8efb, #a777e3);
+}
+body.clear-bg {
+    background: linear-gradient(135deg, #2980B9, #6DD5FA);
+}
+body.clouds-bg {
+    background: linear-gradient(135deg, #606c88, #3f4c6b);
+}
+body.rain-bg {
+    background: linear-gradient(135deg, #2c3e50, #4ca1af);
+}
+body.snow-bg {
+    background: linear-gradient(135deg, #e6dada, #a7c5eb);
+}
+body.thunderstorm-bg {
+    background: linear-gradient(135deg, #141E30, #243B55);
+}
+
+.weather-container {
+    position: relative; /* For positioning the unit toggle */
+    /* Frosted glass effect */
+    background-color: var(--container-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px); /* For Safari */
+    padding: 25px 5vw; /* Use viewport width for padding */
+    width: 100vw;
+    height: 100%; /* Fill the body's height */
+    border-radius: 0;
+    box-shadow: none;
+    transition: all 0.3s ease;
+    border: none;
+    display: flex;
+    flex-direction: column;
+}
+
+#theme-toggle-btn {
+    background: var(--icon-button-bg);
+    color: var(--text-primary);
+    border: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 20px;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+.unit-toggle-container {
+}
+
+.unit-toggle {
+    position: relative;
+    display: inline-block;
+    width: 80px;
+    height: 34px;
+}
+
+.unit-toggle input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.unit-toggle .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--icon-button-bg);
+    transition: .4s;
+    border-radius: 34px;
+}
+
+.unit-toggle .slider:before {
+    position: absolute;
+    content: "";
+    height: 26px;
+    width: 26px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+}
+
+.unit-toggle input:checked + .slider {
+    background-color: var(--button-bg);
+}
+
+.unit-toggle input:checked + .slider:before {
+    transform: translateX(46px);
+}
+
+.unit-toggle .labels {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 34px; /* Center vertically */
+    pointer-events: none; /* So it doesn't interfere with clicks */
+    text-shadow: var(--text-shadow);
+}
+
+.unit-toggle .labels::before {
+    content: attr(data-off);
+    position: absolute;
+    left: 15px;
+    opacity: 1;
+    transition: opacity 0.2s ease;
+}
+
+.unit-toggle .labels::after {
+    content: attr(data-on);
+    position: absolute;
+    right: 15px;
+    opacity: 0.5;
+    transition: opacity 0.2s ease;
+}
+
+.unit-toggle input:checked ~ .labels::before {
+    opacity: 0.5;
+}
+
+.unit-toggle input:checked ~ .labels::after {
+    opacity: 1;
+}
+
+.main-content {
+    display: flex;
+    gap: 30px;
+    align-items: flex-start;
+    flex-grow: 1; /* Allow main content to fill available space */
+    overflow-y: auto; /* Only this section will scroll */
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+}
+
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding-bottom: 20px;
+}
+
+.app-header h1 {
+    margin: 0;
+    font-size: 1.8rem;
+    color: var(--text-primary);
+    text-shadow: var(--text-shadow);
+}
+
+.header-controls {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.app-footer {
+    width: 100%;
+    text-align: center;
+    padding-top: 20px;
+    margin-top: auto; /* Pushes footer to the bottom */
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.left-panel {
+    flex: 1 1 450px;
+    min-width: 320px; /* Prevent excessive shrinking */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.right-panel {
+    flex: 1 1 400px;
+    min-width: 300px; /* Prevent excessive shrinking */
+    display: flex;
+    flex-direction: column;
+}
+
+.search-box {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.search-box input {
+    flex-grow: 1;
+    border: 1px solid transparent;
+    background-color: var(--icon-button-bg);
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 16px;
+    color: var(--text-primary);
+    margin-right: 10px;
+    outline: none;
+    transition: border-color 0.3s ease;
+}
+
+.search-box input:focus {
+    border-color: #71b7e6;
+    background-color: rgba(255, 255, 255, 0.5);
+}
+
+.search-box input::placeholder {
+    color: var(--text-secondary);
+}
+
+.search-box button {
+    background-color: var(--button-bg);
+    color: var(--text-primary);
+    border: none;
+    padding: 12px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.3s ease;
+}
+
+.search-box #voice-search-btn {
+    background-color: var(--icon-button-bg);
+    color: var(--text-primary);
+    border: 1px solid transparent;
+    padding: 0 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 20px;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    margin-right: 10px;
+    line-height: 1;
+}
+
+.search-box #location-btn {
+    background-color: var(--icon-button-bg);
+    color: var(--text-primary);
+    border: 1px solid transparent;
+    padding: 0 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 20px;
+    transition: background-color 0.3s ease;
+    margin-right: 10px;
+    line-height: 1; /* Helps center the emoji vertically */
+}
+
+.search-box button:hover,
+.search-box #theme-toggle-btn:hover,
+.search-box #voice-search-btn:hover,
+.search-box #location-btn:hover {
+    background-color: var(--button-hover-bg);
+}
+
+.search-box #voice-search-btn.listening {
+    transform: scale(1.1);
+    background-color: #d9534f;
+}
+
+.search-box button:disabled,
+.search-box #theme-toggle-btn:disabled,
+.search-box #voice-search-btn:disabled,
+.search-box #location-btn:disabled {
+    background-color: #999;
+    cursor: not-allowed;
+}
+
+.favorites-section {
+    margin-bottom: 15px;
+    width: 100%;
+}
+
+.search-history-section {
+    margin-bottom: 15px;
+    width: 100%;
+}
+
+.favorites-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+}
+
+.search-history-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+}
+
+.favorite-city, .history-item {
+    background: var(--icon-button-bg);
+    color: var(--text-primary);
+    padding: 5px 12px;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    font-size: 14px;
+    border: none;
+}
+
+.favorite-city:hover, .history-item:hover {
+    background: var(--button-hover-bg);
+}
+
+.weather-info {
+    animation: fadeIn 0.5s ease-in-out;
+    width: 100%;
+    color: var(--text-primary);
+}
+
+.weather-info h1 {
+    font-size: 2.8em;
+    margin-bottom: 10px;
+    font-weight: 600;
+    text-shadow: var(--text-shadow);
+}
+
+.city-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+
+#favorite-btn {
+    background: none;
+    border: none;
+    color: var(--text-primary);
+    font-size: 2.5rem;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+    transition: transform 0.2s ease, color 0.2s ease;
+    text-shadow: var(--text-shadow);
+}
+
+#favorite-btn.is-favorite {
+    color: #ffeb3b; /* Yellow star for favorite */
+    transform: scale(1.2);
+}
+
+.weather-info #weather-icon {
+    width: 150px;
+    height: 150px;
+    margin-top: -20px;
+    margin-bottom: -20px;
+}
+
+.weather-info p {
+    font-size: 1.2em;
+    margin: 5px 0;
+    text-transform: capitalize;
+}
+
+.weather-info #temperature {
+    font-size: 3.5em;
+    font-weight: 700;
+    margin: 10px 0;
+    text-shadow: var(--text-shadow);
+}
+
+/* --- New styles for the details section --- */
+.weather-details {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+}
+
+.detail-item {
+    text-align: center;
+    background: var(--item-bg);
+    padding: 10px;
+    border-radius: 8px;
+}
+
+.aqi-item {
+    grid-column: 1 / -1; /* Make AQI span full width */
+    transition: background-color 0.5s ease;
+}
+
+/* AQI Color Indicators */
+.aqi-item.good { background-color: rgba(76, 175, 80, 0.5); }
+.aqi-item.fair { background-color: rgba(156, 204, 101, 0.5); }
+.aqi-item.moderate { background-color: rgba(255, 238, 88, 0.5); }
+.aqi-item.poor { background-color: rgba(255, 152, 0, 0.5); }
+.aqi-item.very-poor { background-color: rgba(244, 67, 54, 0.5); }
+
+.countdown-item {
+    grid-column: 1 / -1; /* Span all columns */
+    background: var(--item-bg-hover);
+}
+
+.countdown-item #countdown-label {
+    font-size: 1em;
+}
+
+.countdown-item #countdown-timer {
+    font-size: 1.2em;
+    font-weight: 500;
+}
+
+#wind-arrow {
+    display: inline-block;
+    font-size: 1.5em;
+    line-height: 1;
+    transition: transform 0.5s ease-out;
+}
+
+.detail-item span:first-child {
+    display: block;
+    color: var(--text-secondary);
+    font-size: 0.9em;
+}
+
+.error-message {
+    color: var(--error-text);
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* --- Forecast Section Styles --- */
+.forecast-section {
+    margin-top: 0;
+    width: 100%;
+    color: var(--text-primary);
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+.forecast-section h2 {
+    text-align: left;
+    margin-bottom: 15px;
+    margin-top: 0;
+    font-size: 1.4em;
+    font-weight: 500;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 10px;
+}
+
+.forecast-container {
+    display: flex;
+    overflow-x: auto; /* Allows horizontal scrolling */
+    padding-bottom: 15px; /* Space for scrollbar */
+    gap: 15px;
+}
+
+/* Custom scrollbar for the main content area */
+.main-content::-webkit-scrollbar {
+    display: none; /* Hide scrollbar for Chrome, Safari and Opera */
+}
+
+/* Custom scrollbar for a better look */
+.forecast-container::-webkit-scrollbar {
+    height: 8px;
+}
+.forecast-container::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 4px;
+}
+.forecast-container::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+    border-radius: 4px;
+}
+
+.forecast-item {
+    flex: 0 0 80px; /* Prevents shrinking, sets base width */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: var(--container-bg);
+    padding: 10px;
+    border-radius: 10px;
+    gap: 5px;
+}
+
+.forecast-item img {
+    width: 50px;
+    height: 50px;
+}
+
+/* --- Responsive Design for smaller screens --- */
+@media (max-width: 900px) {
+    .main-content {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .right-panel {
+        padding-top: 0;
+        margin-top: 20px;
+    }
+}
+
+.app-footer a {
+    color: var(--text-primary);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.app-footer a:hover {
+    text-decoration: underline;
+}
+
+/* --- Dark Mode Styles --- */
+body.dark-mode {
+    --text-primary: #e0e0e0;
+    --text-secondary: #b0b0b0;
+    --container-bg: rgba(20, 20, 20, 0.4);
+    --item-bg: rgba(255, 255, 255, 0.05);
+    --item-bg-hover: rgba(255, 255, 255, 0.1);
+    --button-bg: #3a78a0;
+    --button-hover-bg: #4a98c8;
+    --icon-button-bg: rgba(255, 255, 255, 0.1);
+    --border-color: rgba(255, 255, 255, 0.2);
+    --error-text: #ff8a80;
+    --scrollbar-thumb: rgba(255, 255, 255, 0.2);
+    --scrollbar-track: rgba(0, 0, 0, 0.3);
+}
